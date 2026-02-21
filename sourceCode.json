@@ -1,0 +1,230 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 11
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [2640, 1632],
+      "name": "Daily 11AM Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://r.jina.ai/https://www.ambitionpad.com/jobs?search=ai+automation",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [2864, 1536],
+      "name": "Scrape AmbitionPad (Jina AI)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse jobs from the scraped markdown content\nconst markdown = $input.first().json.data;\n\nconst jobs = [];\n\nconst MONTHS = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';\nconst dateRe = new RegExp('\\\\s+(' + MONTHS + ')\\\\s+\\\\d+$');\nconst salaryRe = /\\s+\\$[\\d,]+-\\$?[\\d,]+,?/;\n\nfunction splitTitleLocation(raw) {\n  let s = raw.replace(/^[^\\p{L}\\p{N}]+/u, '').trim();\n  s = s.replace(/\\s*-\\s*Job Code:\\s*\\S+/, '').trim();\n\n  const roleRe = /\\b(Engineer|Specialist|Developer|Manager|Intern|Lead|Analyst|Consultant|Designer|Architect|Expert|Director|Associate|Coordinator|Operator|Builder)\\b/gi;\n  let lastIdx = -1;\n  let match;\n  while ((match = roleRe.exec(s)) !== null) {\n    lastIdx = match.index + match[0].length;\n  }\n\n  if (lastIdx === -1) return { title: s, location: '' };\n\n  const afterRole = s.slice(lastIdx);\n  const parenMatch = afterRole.match(/^\\s*\\([^)]*\\)/);\n  const titleEnd = parenMatch ? lastIdx + parenMatch[0].length : lastIdx;\n\n  return {\n    title: s.slice(0, titleEnd).trim(),\n    location: s.slice(titleEnd).trim()\n  };\n}\n\nconst jobPattern = /\\[([^\\[\\]]+(?:\\[[^\\[\\]]*\\][^\\[\\]]*)*?)\\]\\((https:\\/\\/www\\.ambitionpad\\.com\\/jobs\\/[a-f0-9]+)\\)/g;\n\nlet m;\nwhile ((m = jobPattern.exec(markdown)) !== null) {\n  const text = m[1];\n  const link = m[2];\n\n  const companyMatch = text.match(/\\)\\s+([^#]+?)\\s+###/);\n  const company = companyMatch ? companyMatch[1].trim() : '';\n\n  const afterHash = text.match(/###\\s+(.+)/);\n  if (!afterHash) continue;\n  let rest = afterHash[1].trim();\n\n  const dateMatch = rest.match(new RegExp('(' + MONTHS + ')\\\\s+\\\\d+'));\n  const postDate = dateMatch ? dateMatch[0] : '';\n  rest = rest.replace(dateRe, '').trim();\n\n  const salaryMatch = rest.match(salaryRe);\n  const salary = salaryMatch ? salaryMatch[0].trim().replace(/,$/, '') : '';\n  rest = rest.replace(salaryRe, '').trim();\n\n  rest = rest.replace(/\\s+(Full time|Part time|Contract|Freelance)$/i, '').trim();\n\n  const { title, location } = splitTitleLocation(rest);\n\n  jobs.push({\n    json: {\n      job_title: title,\n      company: company,\n      location: location,\n      salary: salary,\n      post_date: postDate,\n      link: link,\n      scraped_date: new Date().toISOString().split('T')[0]\n    }\n  });\n}\n\nreturn jobs;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [3088, 1536],
+      "name": "Parse Markdown to JSON"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID_HERE",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [3088, 1728],
+      "name": "Fetch Existing Spreadsheet Data"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID_HERE",
+          "mode": "list"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Scraped date": "={{ $now.toISODate() }}",
+            "job title": "={{ $('Compare Datasets').item.json.job_title }}",
+            " link": "={{ $('Compare Datasets').item.json.link }}",
+            "Salary": "={{ $('Compare Datasets').item.json.salary || 'N/a' }}",
+            "company": "={{ $('Compare Datasets').item.json.company }}",
+            "Location": "={{ $('Compare Datasets').item.json.location }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            { "id": "Scraped date", "displayName": "Scraped date", "type": "string" },
+            { "id": "job title", "displayName": "job title", "type": "string" },
+            { "id": "company", "displayName": "company", "type": "string" },
+            { "id": "Location", "displayName": "Location", "type": "string" },
+            { "id": "Salary", "displayName": "Salary", "type": "string" },
+            { "id": " link", "displayName": " link", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [4336, 1504],
+      "name": "Save New Job to Sheet"
+    },
+    {
+      "parameters": {
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "link",
+              "field2": " link"
+            }
+          ]
+        },
+        "resolve": "preferInput1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.compareDatasets",
+      "typeVersion": 2.3,
+      "position": [3312, 1600],
+      "name": "Identify New Jobs Only"
+    },
+    {
+      "parameters": {
+        "url": "=https://r.jina.ai/{{ $json.link }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [3808, 1504],
+      "name": "Scrape Full Job Details"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [3536, 1632],
+      "name": "Process Jobs Individually"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.data }}",
+        "options": {
+          "systemMessage": "You are a job summarizer. Given a job posting, output ONLY a short summary using exactly this format — no intro, no headers, no extra text:\n\n• What you'll do: [1 sentence, plain language]\n• Must have: [top 2-3 skills, comma separated]\n• Work style: [e.g. Remote / Full-time / Flexible]\n• Best for: [1 short phrase describing ideal candidate]\n• most important (requirement like experience, project,skills,tools)\n\nKeep the entire output under 60 words. Be direct and specific. No fluff."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [4000, 1504],
+      "name": "Generate AI Summary"
+    },
+    {
+      "parameters": {
+        "model": "groq/compound",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [4000, 1696],
+      "name": "Groq Llama 3 Model"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [4784, 1632],
+      "name": "Rate Limit Protection"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID_HERE",
+          "mode": "list"
+        },
+        "text": "=*New AI Automation Job!* Posted: {{ $('Compare Datasets').item.json.post_date }}    \n*{{ $('Compare Datasets').item.json.job_title }}*\ncompany: {{ $('Compare Datasets').item.json.company }} \nlocation: {{ $('Compare Datasets').item.json.location }}  \nsalary: {{ $('Compare Datasets').item.json.salary }}  \nlink: {{ $('Compare Datasets').item.json.link }}    \n\n{{ $('AI Agent').item.json.output }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "mrkdwn": false
+        }
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.4,
+      "position": [4560, 1504],
+      "name": "Send Alert to Slack"
+    }
+  ],
+  "connections": {
+    "Daily 11AM Trigger": {
+      "main": [
+        [
+          { "node": "Scrape AmbitionPad (Jina AI)", "type": "main", "index": 0 },
+          { "node": "Fetch Existing Spreadsheet Data", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Scrape AmbitionPad (Jina AI)": {
+      "main": [[{ "node": "Parse Markdown to JSON", "type": "main", "index": 0 }]]
+    },
+    "Parse Markdown to JSON": {
+      "main": [[{ "node": "Identify New Jobs Only", "type": "main", "index": 0 }]]
+    },
+    "Fetch Existing Spreadsheet Data": {
+      "main": [[{ "node": "Identify New Jobs Only", "type": "main", "index": 1 }]]
+    },
+    "Save New Job to Sheet": {
+      "main": [[{ "node": "Send Alert to Slack", "type": "main", "index": 0 }]]
+    },
+    "Identify New Jobs Only": {
+      "main": [[{ "node": "Process Jobs Individually", "type": "main", "index": 0 }]]
+    },
+    "Scrape Full Job Details": {
+      "main": [[{ "node": "Generate AI Summary", "type": "main", "index": 0 }]]
+    },
+    "Process Jobs Individually": {
+      "main": [[], [{ "node": "Scrape Full Job Details", "type": "main", "index": 0 }]]
+    },
+    "Generate AI Summary": {
+      "main": [[{ "node": "Save New Job to Sheet", "type": "main", "index": 0 }]]
+    },
+    "Groq Llama 3 Model": {
+      "ai_languageModel": [[{ "node": "Generate AI Summary", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "Rate Limit Protection": {
+      "main": [[{ "node": "Process Jobs Individually", "type": "main", "index": 0 }]]
+    },
+    "Send Alert to Slack": {
+      "main": [[{ "node": "Rate Limit Protection", "type": "main", "index": 0 }]]
+    }
+  }
+}
