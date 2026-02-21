@@ -12,7 +12,11 @@
       },
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.3,
-      "position": [2640, 1632],
+      "position": [
+        -64,
+        208
+      ],
+      "id": "fb20ecc4-5815-4a33-a9e0-1e201139dfdd",
       "name": "Daily 11AM Trigger"
     },
     {
@@ -24,7 +28,11 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
-      "position": [2864, 1536],
+      "position": [
+        160,
+        112
+      ],
+      "id": "090db1e7-c078-4c22-aa56-ee85e898f35b",
       "name": "Scrape AmbitionPad (Jina AI)"
     },
     {
@@ -33,14 +41,18 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [3088, 1536],
+      "position": [
+        384,
+        112
+      ],
+      "id": "8fc8ccc5-0f04-4783-9003-89cf98ad4edf",
       "name": "Parse Markdown to JSON"
     },
     {
       "parameters": {
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID_HERE",
+          "value": "",
           "mode": "list"
         },
         "sheetName": {
@@ -52,7 +64,11 @@
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [3088, 1728],
+      "position": [
+        384,
+        304
+      ],
+      "id": "7ad01229-6026-4c13-9266-dd2f4c957b65",
       "name": "Fetch Existing Spreadsheet Data"
     },
     {
@@ -60,7 +76,7 @@
         "operation": "append",
         "documentId": {
           "__rl": true,
-          "value": "YOUR_GOOGLE_SHEET_ID_HERE",
+          "value": "",
           "mode": "list"
         },
         "sheetName": {
@@ -80,19 +96,71 @@
           },
           "matchingColumns": [],
           "schema": [
-            { "id": "Scraped date", "displayName": "Scraped date", "type": "string" },
-            { "id": "job title", "displayName": "job title", "type": "string" },
-            { "id": "company", "displayName": "company", "type": "string" },
-            { "id": "Location", "displayName": "Location", "type": "string" },
-            { "id": "Salary", "displayName": "Salary", "type": "string" },
-            { "id": " link", "displayName": " link", "type": "string" }
+            {
+              "id": "Scraped date",
+              "displayName": "Scraped date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "job title",
+              "displayName": "job title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Location",
+              "displayName": "Location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Salary",
+              "displayName": "Salary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": " link",
+              "displayName": " link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
           ]
         },
         "options": {}
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [4336, 1504],
+      "position": [
+        1632,
+        80
+      ],
+      "id": "7b194a23-d6a8-4b78-b96c-714824aaf415",
       "name": "Save New Job to Sheet"
     },
     {
@@ -110,7 +178,11 @@
       },
       "type": "n8n-nodes-base.compareDatasets",
       "typeVersion": 2.3,
-      "position": [3312, 1600],
+      "position": [
+        608,
+        176
+      ],
+      "id": "5bd59557-0cd8-43ab-a97a-3b01307e6557",
       "name": "Identify New Jobs Only"
     },
     {
@@ -122,7 +194,11 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
-      "position": [3808, 1504],
+      "position": [
+        1104,
+        80
+      ],
+      "id": "b7a18af6-d702-477a-a8af-01bdc528db96",
       "name": "Scrape Full Job Details"
     },
     {
@@ -131,7 +207,11 @@
       },
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
-      "position": [3536, 1632],
+      "position": [
+        832,
+        208
+      ],
+      "id": "24eeac07-6295-4f00-b60e-e530b5919098",
       "name": "Process Jobs Individually"
     },
     {
@@ -139,40 +219,52 @@
         "promptType": "define",
         "text": "={{ $json.data }}",
         "options": {
-          "systemMessage": "You are a job summarizer. Given a job posting, output ONLY a short summary using exactly this format — no intro, no headers, no extra text:\n\n• What you'll do: [1 sentence, plain language]\n• Must have: [top 2-3 skills, comma separated]\n• Work style: [e.g. Remote / Full-time / Flexible]\n• Best for: [1 short phrase describing ideal candidate]\n• most important (requirement like experience, project,skills,tools)\n\nKeep the entire output under 60 words. Be direct and specific. No fluff."
+          "systemMessage": "You are a job summarizer. Given a job posting, output ONLY a short summary using exactly this format — no intro, no headers, no extra text:\n\n• What you'll do: [1 sentence, plain language]\n• Must have: [top 2-3 skills, comma separated]\n• Work style: [e.g. Remote / Full-time / Flexible]\n• Best for: [1 short phrase describing ideal candidate]\n• most important (requirement like experience, project, skills, tools)\n\nKeep the entire output under 60 words. Be direct and specific. No fluff."
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
-      "typeVersion": 3.1,
-      "position": [4000, 1504],
+      "typeVersion": 1.7,
+      "position": [
+        1296,
+        80
+      ],
+      "id": "467e5a0b-2341-4ebd-96ed-a535f67243bc",
       "name": "Generate AI Summary"
     },
     {
       "parameters": {
-        "model": "groq/compound",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
       "typeVersion": 1,
-      "position": [4000, 1696],
+      "position": [
+        1296,
+        272
+      ],
+      "id": "3894641a-b5a5-4099-a9a7-5552181434ae",
       "name": "Groq Llama 3 Model"
     },
     {
       "parameters": {},
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
-      "position": [4784, 1632],
-      "name": "Rate Limit Protection"
+      "position": [
+        2080,
+        208
+      ],
+      "id": "8f46c25e-dcc7-46f2-8b32-48f35157ce27",
+      "name": "Rate Limit Protection",
+      "webhookId": "64c6691b-58d6-4b27-aae0-560c15a6a525"
     },
     {
       "parameters": {
         "select": "channel",
         "channelId": {
           "__rl": true,
-          "value": "YOUR_SLACK_CHANNEL_ID_HERE",
+          "value": "",
           "mode": "list"
         },
-        "text": "=*New AI Automation Job!* Posted: {{ $('Compare Datasets').item.json.post_date }}    \n*{{ $('Compare Datasets').item.json.job_title }}*\ncompany: {{ $('Compare Datasets').item.json.company }} \nlocation: {{ $('Compare Datasets').item.json.location }}  \nsalary: {{ $('Compare Datasets').item.json.salary }}  \nlink: {{ $('Compare Datasets').item.json.link }}    \n\n{{ $('AI Agent').item.json.output }}",
+        "text": "=*New AI Automation Job!* Posted: {{ $('Compare Datasets').item.json.post_date }}    \n*{{ $('Compare Datasets').item.json.job_title }}*\ncompany: {{ $('Compare Datasets').item.json.company }} \nlocation: {{ $('Compare Datasets').item.json.location }}  \nsalary: {{ $('Compare Datasets').item.json.salary }}  \nlink: {{ $('Compare Datasets').item.json.link }}    \n\n{{ $('Generate AI Summary').item.json.output }}",
         "otherOptions": {
           "includeLinkToWorkflow": false,
           "mrkdwn": false
@@ -180,51 +272,158 @@
       },
       "type": "n8n-nodes-base.slack",
       "typeVersion": 2.4,
-      "position": [4560, 1504],
-      "name": "Send Alert to Slack"
+      "position": [
+        1856,
+        80
+      ],
+      "id": "25f51ac8-fcac-44d4-a12c-5123c7129c3d",
+      "name": "Send Alert to Slack",
+      "webhookId": "1effd0a6-c99a-4da7-baa4-8edf73aee25f"
     }
   ],
   "connections": {
     "Daily 11AM Trigger": {
       "main": [
         [
-          { "node": "Scrape AmbitionPad (Jina AI)", "type": "main", "index": 0 },
-          { "node": "Fetch Existing Spreadsheet Data", "type": "main", "index": 0 }
+          {
+            "node": "Scrape AmbitionPad (Jina AI)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch Existing Spreadsheet Data",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Scrape AmbitionPad (Jina AI)": {
-      "main": [[{ "node": "Parse Markdown to JSON", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Parse Markdown to JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Parse Markdown to JSON": {
-      "main": [[{ "node": "Identify New Jobs Only", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Identify New Jobs Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Fetch Existing Spreadsheet Data": {
-      "main": [[{ "node": "Identify New Jobs Only", "type": "main", "index": 1 }]]
+      "main": [
+        [
+          {
+            "node": "Identify New Jobs Only",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
     },
     "Save New Job to Sheet": {
-      "main": [[{ "node": "Send Alert to Slack", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Send Alert to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Identify New Jobs Only": {
-      "main": [[{ "node": "Process Jobs Individually", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Process Jobs Individually",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Scrape Full Job Details": {
-      "main": [[{ "node": "Generate AI Summary", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Generate AI Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Process Jobs Individually": {
-      "main": [[], [{ "node": "Scrape Full Job Details", "type": "main", "index": 0 }]]
+      "main": [
+        [],
+        [
+          {
+            "node": "Scrape Full Job Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Generate AI Summary": {
-      "main": [[{ "node": "Save New Job to Sheet", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Save New Job to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Groq Llama 3 Model": {
-      "ai_languageModel": [[{ "node": "Generate AI Summary", "type": "ai_languageModel", "index": 0 }]]
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate AI Summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Rate Limit Protection": {
-      "main": [[{ "node": "Process Jobs Individually", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Process Jobs Individually",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Send Alert to Slack": {
-      "main": [[{ "node": "Rate Limit Protection", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Rate Limit Protection",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "7cb9f9990914c35d1547bfee62cc44b37d628d7471cbffbc30e436dea0069d43"
   }
 }
